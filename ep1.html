@@ -11,16 +11,17 @@ var SCENE={title:"Э1. «График работы»",time:"08:52–09:00",place
 var Logic=(function(){var ORD=["m1","s1","m2","s2","m3","s3"];function init(){return{n:SCENE.entry,f:{greet:false,listen:false},end:false}}function adv(s){var c=SCENE.nodes[s.n];if(!c){return s}var nx=c.next;if(!nx){var i=ORD.indexOf(s.n);nx=(i>=0&&i<ORD.length-1)?ORD[i+1]:null}if(!nx){s.end=true;return s}return{n:nx,f:s.f,end:false}}function pick(s,i){var c=SCENE.nodes[s.n];if(!c||!c.choices){return s}var t=c.choices[i][1];return{n:t,f:{greet:t==="g",listen:t==="m1"},end:false}}return{init:init,adv:adv,pick:pick}})();
 var bg=document.getElementById("bg"),sp=document.getElementById("sp"),mouth=document.getElementById("mouth");
 var who=document.getElementById("who"),lineEl=document.getElementById("line"),chEl=document.getElementById("choices"),hud=document.getElementById("hud"),meter=document.getElementById("meter");
-var S=Logic.init(),audio=null,walkT=null,raf=0,wi=-1,curX=50,stat={plays:0,endCount:0,lips:0,errs:[],state:"стоп",engine:"mp3"};
+var S=Logic.init(),audio=null,walkT=null,raf=0,wi=0,curX=50,stat={plays:0,endCount:0,lips:0,errs:[],state:"стоп",engine:"mp3"};
 function setSprite(k){sp.src=SPR[k]||SPR.idle;sp.style.left=curX+"%"}
 function lips(){var r=sp.getBoundingClientRect();var w=r.width*0.062,h=r.height*0.026;mouth.style.left=(r.left+r.width*0.50-w/2)+"px";mouth.style.top=(r.top+r.height*0.087-h/2)+"px";mouth.style.width=w+"px";mouth.style.height=h+"px"}
 function mouthShow(on){if(on){lips();mouth.style.display="block";stat.lips++}else{mouth.style.display="none"}}
 function walkTo(){curX=86;clearInterval(walkT);var f=0;setSprite(WALK[0]);walkT=setInterval(function(){curX-=1.8;f=(f+1)%10;sp.style.left=curX+"%";sp.src=SPR[WALK[f]];if(curX<=50){clearInterval(walkT);curX=50;sp.style.left="50%";setSprite("idle")}},60)}
 function stopAudio(){if(audio){try{audio.pause()}catch(e){}audio.onended=null;audio=null}cancelAnimationFrame(raf);mouth.style.display="none";stat.state="стоп"}
-function tick(d){if(!audio){return}var t=audio.currentTime;while(wi<d.w.length-1&&t>d.w[wi][1]){wi++}
-if(wi>=0&&wi<d.w.length&&t>=d.w[wi][0]&&t<=d.w[wi][1]){if(mouth.style.display!=="block"){mouthShow(true);stat.errs.push(Math.abs(t-d.w[wi][0]))}}else{mouth.style.display="none"}
+function tick(d){if(!audio){return}var t=audio.currentTime;if(wi<0){wi=0}
+while(wi<d.w.length-1&&t>d.w[wi][1]){wi++}
+if(t>=d.w[wi][0]&&t<=d.w[wi][1]){if(mouth.style.display!=="block"){mouthShow(true);stat.errs.push(Math.abs(t-d.w[wi][0]))}}else{mouth.style.display="none"}
 sp.src=(Math.floor(t*9)%2)?SPR.talk_a:SPR.talk_b;raf=requestAnimationFrame(function(){tick(d)})}
-function playLine(key,cb){var d=AUD[key];if(!d){cb&&cb();return}stopAudio();wi=-1;audio=new Audio(d.u);audio.preload="auto";stat.state="звук";stat.plays++;
+function playLine(key,cb){var d=AUD[key];if(!d){cb&&cb();return}stopAudio();wi=0;audio=new Audio(d.u);audio.preload="auto";stat.state="звук";stat.plays++;
 audio.onended=function(){stat.endCount++;stopAudio();cb&&cb()};
 audio.onerror=function(){stat.state="ошибка файла";cb&&cb()};
 var pr=audio.play();if(pr&&pr.catch){pr.catch(function(){stat.state="автозапуск заблокирован"})}tick(d)}
