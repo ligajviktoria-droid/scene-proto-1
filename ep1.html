@@ -3,7 +3,7 @@
 <div id="stage"><div id="bg"></div><div id="floor"></div><img id="sp"><div id="mouth"></div><div id="hud"></div><div id="meter"></div><div id="ui"><div id="who"></div><div id="line"></div><div id="choices"></div></div></div>
 <script>
 var CDN="https://d2ol7oe51mr4n9.cloudfront.net/user_34YAuil8DLxoJBcWgRRVi8tVqfV/";
-var BG=CDN+"fb308f18-e3a5-4e95-a740-2d7d3ee4035c.png";
+var BG=CDN+"68c81c68-2f04-46d2-af0b-0c9ec35612c8.png";
 var SPR={idle:CDN+"9863a4a0-26b6-4cd2-ab4b-0e91c9d545ac.png",idle_b:CDN+"897a8d19-1e76-4e66-a647-14be3d09fb89.png",talk_a:CDN+"6c549618-c307-400a-8164-5c20eaead4fa.png",talk_b:CDN+"8211bb0e-1ecf-4705-95ab-61ced8cb596b.png",gesture_a:CDN+"7fb98596-fea8-4cb2-89c8-156eff905422.png",gesture_b:CDN+"ae98bc72-cd28-4e45-8c44-5897ee90fe63.png",w1:CDN+"ecb72482-58a7-409d-b060-384344ffe81d.png",w2:CDN+"337038d1-91a9-44a1-b31f-7c46956123e5.png",w3:CDN+"c61c6a4c-48c9-4aa3-ad8a-23d1152ce974.png",w4:CDN+"00157e9a-2fa3-48df-9cc2-0cf931d8c710.png",w5:CDN+"a33eff41-8600-4099-996c-f431d0fd64dc.png",w6:CDN+"37a6d345-523e-4953-8dd4-483cca7e68ee.png",w7:CDN+"73a2070a-7750-4318-bbb8-320ecf0bd0c7.png",w8:CDN+"d4cea725-7b08-424b-9886-060a367af25d.png",w9:CDN+"4105d982-ab96-4b19-9807-c1b67f16e3ce.png",w10:CDN+"620274d2-bfad-4af1-9dee-ee048f0bca9f.png"};
 var WALK=["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"];
 var AUD={greet:{u:CDN+"55016bc3-c056-453c-b8fa-e93fea90c9ab.mp3",d:1.32,w:[[0,.48],[.48,1.32]]},mila1:{u:CDN+"dbcf2ad5-67d9-4779-ada2-2b3bc4649a74.mp3",d:1.08,w:[[0,.54],[.54,1.08]]},semyon1:{u:CDN+"5c581610-6dd5-49a6-a54e-1b299039b020.mp3",d:.96,w:[[0,.96]]},mila2:{u:CDN+"8170482b-9eef-47bc-a3dc-5e7ffff85257.mp3",d:2.28,w:[[0,.27],[.27,.4],[.4,1.21],[1.21,1.74],[1.74,2.28]]},semyon2:{u:CDN+"e9ca09cf-db7a-4e4c-987d-4a8128b618e4.mp3",d:4.032,w:[[0,.14],[.14,.28],[.28,.97],[.97,1.11],[1.11,1.67],[1.67,2.23],[2.23,2.64],[2.64,3.2],[3.2,3.34],[3.34,3.62],[3.62,4.03]]},mila3:{u:CDN+"5fb7db95-8edc-48e2-8287-be368dbfb961.mp3",d:2.28,w:[[0,.54],[.54,.76],[.76,1.41],[1.41,1.63],[1.63,2.28]]},semyon3:{u:CDN+"c593dc02-e8ce-4bda-8e26-70f734dc94a4.mp3",d:1.8,w:[[0,.34],[.34,.56],[.56,1.01],[1.01,1.8]]}};
@@ -19,11 +19,11 @@ if(MODE.kind==="walk"){if(ts>MODE.walkEnd){MODE.kind="talk"}else{var f=Math.floo
 if(MODE.kind!=="walk"&&d){sp.src=(Math.floor(t*9)%2)?SPR.talk_a:SPR.talk_b}
 if(d){while(MODE.wi<d.w.length-1&&t>d.w[MODE.wi][1]){MODE.wi++}
  if(MODE.wi!==lastRec){lastRec=MODE.wi;stat.errs.push(Math.abs(t-d.w[MODE.wi][0]))}
- if(MODE.wi>=0&&MODE.wi<d.w.length&&t>=d.w[MODE.wi][0]&&t<=d.w[MODE.wi][1]){if(mouth.style.display!=="block"){mouthPos();mouth.style.display="block";stat.lips++}}else{mouth.style.display="none"}}
+ if(t>=d.w[MODE.wi][0]&&t<=d.w[MODE.wi][1]){if(mouth.style.display!=="block"){mouthPos();mouth.style.display="block";stat.lips++}}else{mouth.style.display="none"}}
 raf=requestAnimationFrame(frame)}
 function startRaf(){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
 function stopAudio(){if(audio){try{audio.pause()}catch(e){}audio.onended=null;audio=null}cancelAnimationFrame(raf);mouth.style.display="none";MODE.kind="idle";MODE.line=null;MODE.wi=-1;lastRec=-1;stat.state="стоп"}
-function playLine(key,node,cb){var d=AUD[key];if(!d){cb&&cb();return}stopAudio();MODE.line=d;MODE.wi=0;lastRec=-1;if(node&&node.walk){MODE.kind="walk";MODE.walkStart=performance.now();MODE.walkEnd=MODE.walkStart+800;sp.style.left="50%"}else{MODE.kind="talk"}
+function playLine(key,node,cb){var d=AUD[key];if(!d){cb&&cb();return}stopAudio();MODE.line=d;MODE.wi=0;lastRec=-1;if(node&&node.walk){MODE.kind="walk";MODE.walkStart=performance.now();MODE.walkEnd=MODE.walkStart+800}else{MODE.kind="talk"}
 audio=new Audio(d.u);audio.preload="auto";stat.state="звук";stat.plays++;
 audio.onended=function(){stat.endCount++;stopAudio();cb&&cb()};
 audio.onerror=function(){stat.state="ошибка файла";cb&&cb()};
@@ -35,7 +35,7 @@ if(n.choices){n.choices.forEach(function(c,i){var b=document.createElement("butt
 else if(n.end){var b2=document.createElement("button");b2.textContent="Начать заново";b2.onclick=function(){stopAudio();S=Logic.init();render()};chEl.appendChild(b2)}
 else{var b3=document.createElement("button");b3.textContent="Далее";b3.onclick=function(){stopAudio();S=Logic.adv(S);render()};chEl.appendChild(b3)}
 hud.innerHTML='<span class="k">'+SCENE.title+'</span> · '+SCENE.time+'<br>'+SCENE.place+'<br>узел: '+S.n+'<br>сценарий v21, текст без правок'}
-setInterval(function(){var p=p95(stat.errs),txt=(p<0)?"нет данных":(p+" ms"),cls=(p<0)?"":((p<=100)?"ok":"bad");meter.innerHTML='<div><span class="k">озвучка</span> '+stat.engine+' · проигрываний '+stat.plays+'</div><div>доиграно: '+stat.endCount+' · выборок слов: '+stat.errs.length+' · рот: '+stat.lips+'</div><div>p95 рассинхрона: <span class="'+cls+'">'+txt+'</span> (допуск 100 мс)</div><div>состояние: '+stat.state+'</div>'},400);
+setInterval(function(){var p=p95(stat.errs),txt=(p<0)?"нет данных":(p+" ms"),cls=(p<0)?"":((p<=100)?"ok":"bad");meter.innerHTML='<div><span class="k">озвучка</span> '+stat.engine+' · проигрываний '+stat.plays+'</div><div>доиграно: '+stat.endCount+' · выборок слов: '+stat.errs.length+' · рот: '+stat.lips+'</div><div>p95 рассинхрона: <span class="'+cls+'">'+txt+'</span> (допуск 100 ms)</div><div>состояние: '+stat.state+'</div>'},400);
 window.EP1={state:function(){return {node:S.n,plays:stat.plays,ends:stat.endCount,p95ms:p95(stat.errs),samples:stat.errs.length,lips:stat.lips,state:stat.state};}};
 (function boot(){bg.style.backgroundImage='url("'+BG+'")';sp.src=SPR.idle;render();addEventListener("resize",function(){mouth.style.display="none"})})();
 </script></body></html>
