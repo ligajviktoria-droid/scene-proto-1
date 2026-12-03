@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>MG Э1 График работы — 2.5D</title>
-<style>html,body{margin:0;height:100%;background:#0b0d10;color:#e8e4da;font-family:Georgia,serif;overflow:hidden}#stage{position:relative;width:100vw;height:100vh;overflow:hidden}#bg{position:absolute;inset:0;background-size:cover;background-position:center}#floor{position:absolute;left:0;right:0;height:2px;background:rgba(255,255,255,.22)}#sp{position:absolute;height:78%;left:50%;transform:translateX(-50%)}#mouth{position:absolute;background:#2a1210;border-radius:46%;opacity:.92;display:none;pointer-events:none}#ui{position:absolute;left:0;right:0;bottom:0;padding:14px 24px 18px;background:linear-gradient(transparent,rgba(6,8,10,.94) 42%)}#who{color:#c9a227;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}#line{font-size:20px;line-height:1.45;min-height:56px}#choices{display:flex;gap:12px;margin-top:9px;flex-wrap:wrap}button{background:#1b2026;color:#e8e4da;border:1px solid #3a4250;padding:9px 16px;font:inherit;font-size:15px;border-radius:6px;cursor:pointer}button:hover{border-color:#c9a227;color:#fff}#hud{position:absolute;top:10px;left:14px;font-size:12px;color:#8b949e;line-height:1.5;text-shadow:0 1px 2px #000}#meter{position:absolute;top:10px;right:14px;width:270px;font-size:11px;color:#9aa4b0;background:rgba(10,12,15,.82);border:1px solid #222833;border-radius:6px;padding:8px 10px;line-height:1.5}.k{color:#c9a227}.ok{color:#7ec699}.bad{color:#e08a7a}</style></head><body>
+<style>html,body{margin:0;height:100%;background:#0b0d10;color:#e8e4da;font-family:Georgia,serif;overflow:hidden}#stage{position:relative;width:100vw;height:100vh;overflow:hidden}#bg{position:absolute;inset:0;background-size:cover;background-position:center bottom}#floor{position:absolute;left:0;right:0;bottom:16vh;height:2px;background:rgba(255,255,255,.25)}#sp{position:absolute;height:72vh;bottom:6.8vh;left:50%;transform:translateX(-50%)}#mouth{position:absolute;background:#2a1210;border-radius:46%;opacity:.92;display:none;pointer-events:none}#ui{position:absolute;left:0;right:0;bottom:0;padding:14px 24px 18px;background:linear-gradient(transparent,rgba(6,8,10,.94) 42%)}#who{color:#c9a227;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}#line{font-size:20px;line-height:1.45;min-height:56px}#choices{display:flex;gap:12px;margin-top:9px;flex-wrap:wrap}button{background:#1b2026;color:#e8e4da;border:1px solid #3a4250;padding:9px 16px;font:inherit;font-size:15px;border-radius:6px;cursor:pointer}button:hover{border-color:#c9a227;color:#fff}#hud{position:absolute;top:10px;left:14px;font-size:12px;color:#8b949e;line-height:1.5;text-shadow:0 1px 2px #000}#meter{position:absolute;top:10px;right:14px;width:270px;font-size:11px;color:#9aa4b0;background:rgba(10,12,15,.82);border:1px solid #222833;border-radius:6px;padding:8px 10px;line-height:1.5}.k{color:#c9a227}.ok{color:#7ec699}.bad{color:#e08a7a}</style></head><body>
 <div id="stage"><div id="bg"></div><div id="floor"></div><img id="sp"><div id="mouth"></div><div id="hud"></div><div id="meter"></div><div id="ui"><div id="who"></div><div id="line"></div><div id="choices"></div></div></div>
 <script>
 var CDN="https://d2ol7oe51mr4n9.cloudfront.net/user_34YAuil8DLxoJBcWgRRVi8tVqfV/";
@@ -11,28 +11,30 @@ var SCENE={title:"Э1. «График работы»",time:"08:52–09:00",place
 var Logic=(function(){var ORD=["m1","s1","m2","s2","m3","s3"];function init(){return{n:SCENE.entry,f:{greet:false,listen:false},end:false}}function adv(s){var c=SCENE.nodes[s.n];if(!c){return s}var nx=c.next;if(!nx){var i=ORD.indexOf(s.n);nx=(i>=0&&i<ORD.length-1)?ORD[i+1]:null}if(!nx){s.end=true;return s}return{n:nx,f:s.f,end:false}}function pick(s,i){var c=SCENE.nodes[s.n];if(!c||!c.choices){return s}var t=c.choices[i][1];return{n:t,f:{greet:t==="g",listen:t==="m1"},end:false}}return{init:init,adv:adv,pick:pick}})();
 var bg=document.getElementById("bg"),sp=document.getElementById("sp"),mouth=document.getElementById("mouth");
 var who=document.getElementById("who"),lineEl=document.getElementById("line"),chEl=document.getElementById("choices"),hud=document.getElementById("hud"),meter=document.getElementById("meter");
-var S=Logic.init(),audio=null,walkT=null,raf=0,wi=0,curX=50,stat={plays:0,endCount:0,lips:0,errs:[],state:"стоп",engine:"mp3"};
-function setSprite(k){sp.src=SPR[k]||SPR.idle;sp.style.left=curX+"%"}
-function lips(){var r=sp.getBoundingClientRect();var w=r.width*0.062,h=r.height*0.026;mouth.style.left=(r.left+r.width*0.50-w/2)+"px";mouth.style.top=(r.top+r.height*0.087-h/2)+"px";mouth.style.width=w+"px";mouth.style.height=h+"px"}
-function mouthShow(on){if(on){lips();mouth.style.display="block";stat.lips++}else{mouth.style.display="none"}}
-function walkTo(){curX=86;clearInterval(walkT);var f=0;setSprite(WALK[0]);walkT=setInterval(function(){curX-=1.8;f=(f+1)%10;sp.style.left=curX+"%";sp.src=SPR[WALK[f]];if(curX<=50){clearInterval(walkT);curX=50;sp.style.left="50%";setSprite("idle")}},60)}
-function stopAudio(){if(audio){try{audio.pause()}catch(e){}audio.onended=null;audio=null}cancelAnimationFrame(raf);mouth.style.display="none";stat.state="стоп"}
-function tick(d){if(!audio){return}var t=audio.currentTime;if(wi<0){wi=0}
-while(wi<d.w.length-1&&t>d.w[wi][1]){wi++}
-if(t>=d.w[wi][0]&&t<=d.w[wi][1]){if(mouth.style.display!=="block"){mouthShow(true);stat.errs.push(Math.abs(t-d.w[wi][0]))}}else{mouth.style.display="none"}
-sp.src=(Math.floor(t*9)%2)?SPR.talk_a:SPR.talk_b;raf=requestAnimationFrame(function(){tick(d)})}
-function playLine(key,cb){var d=AUD[key];if(!d){cb&&cb();return}stopAudio();wi=0;audio=new Audio(d.u);audio.preload="auto";stat.state="звук";stat.plays++;
+var S=Logic.init(),audio=null,raf=0,stat={plays:0,endCount:0,lips:0,errs:[],state:"стоп",engine:"mp3"};
+var MODE={kind:"idle",pose:"idle",walkStart:0,line:null,wi:-1,walkEnd:0};
+function mouthPos(){var r=sp.getBoundingClientRect();var w=r.width*0.055,h=r.height*0.024;mouth.style.left=(r.left+r.width*0.50-w/2)+"px";mouth.style.top=(r.top+r.height*0.210-h/2)+"px";mouth.style.width=w+"px";mouth.style.height=h+"px"}
+function frame(ts){if(!audio){raf=requestAnimationFrame(frame);return}var t=audio.currentTime,d=MODE.line;
+ if(MODE.kind==="walk"){if(ts>MODE.walkEnd){MODE.kind="talk"}else{var f=Math.floor((ts-MODE.walkStart)/90)%10;sp.src=SPR[WALK[f]]}}
+ if(MODE.kind!=="walk"&&d){sp.src=(Math.floor(t*9)%2)?SPR.talk_a:SPR.talk_b}
+ if(d){while(MODE.wi<d.w.length-1&&t>d.w[MODE.wi][1]){MODE.wi++}
+  if(MODE.wi>=0&&MODE.wi<d.w.length&&t>=d.w[MODE.wi][0]&&t<=d.w[MODE.wi][1]){if(mouth.style.display!=="block"){mouthPos();mouth.style.display="block";stat.lips++;stat.errs.push(Math.abs(t-d.w[MODE.wi][0]))}}else{mouth.style.display="none"}}
+ raf=requestAnimationFrame(frame)}
+function startRaf(){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
+function stopAudio(){if(audio){try{audio.pause()}catch(e){}audio.onended=null;audio=null}cancelAnimationFrame(raf);mouth.style.display="none";MODE.kind="idle";MODE.line=null;MODE.wi=-1;stat.state="стоп"}
+function playLine(key,node,cb){var d=AUD[key];if(!d){cb&&cb();return}stopAudio();MODE.line=d;MODE.wi=0;if(node&&node.walk){MODE.kind="walk";MODE.walkStart=performance.now();MODE.walkEnd=MODE.walkStart+800;sp.style.left="50%"}else{MODE.kind="talk"}
+audio=new Audio(d.u);audio.preload="auto";stat.state="звук";stat.plays++;
 audio.onended=function(){stat.endCount++;stopAudio();cb&&cb()};
 audio.onerror=function(){stat.state="ошибка файла";cb&&cb()};
-var pr=audio.play();if(pr&&pr.catch){pr.catch(function(){stat.state="автозапуск заблокирован"})}tick(d)}
+var pr=audio.play();if(pr&&pr.catch){pr.catch(function(){stat.state="автозапуск заблокирован"})}startRaf()}
 function p95(a){if(!a.length){return -1}var s=a.slice().sort(function(x,y){return x-y});var k=Math.floor(s.length*0.95)-1;if(k<0){k=0}return Math.round(s[k]*1000)}
-function render(){var n=SCENE.nodes[S.n];if(!n){return}who.textContent=n.spk||"—";lineEl.textContent=n.text||"";chEl.innerHTML="";setSprite(n.pose||"idle");mouth.style.display="none";
-if(n.line){if(n.walk){walkTo()}playLine(n.line,function(){S=Logic.adv(S);render()})}
+function render(){var n=SCENE.nodes[S.n];if(!n){return}who.textContent=n.spk||"—";lineEl.textContent=n.text||"";chEl.innerHTML="";mouth.style.display="none";sp.src=SPR[n.pose||"idle"];
+if(n.line){playLine(n.line,n,function(){S=Logic.adv(S);render()})}
 if(n.choices){n.choices.forEach(function(c,i){var b=document.createElement("button");b.textContent=c[0];b.onclick=function(){S=Logic.pick(S,i);render()};chEl.appendChild(b)})}
 else if(n.end){var b2=document.createElement("button");b2.textContent="Начать заново";b2.onclick=function(){stopAudio();S=Logic.init();render()};chEl.appendChild(b2)}
 else{var b3=document.createElement("button");b3.textContent="Далее";b3.onclick=function(){stopAudio();S=Logic.adv(S);render()};chEl.appendChild(b3)}
 hud.innerHTML='<span class="k">'+SCENE.title+'</span> · '+SCENE.time+'<br>'+SCENE.place+'<br>узел: '+S.n+'<br>сценарий v21, текст без правок'}
-setInterval(function(){var p=p95(stat.errs),txt=(p<0)?"нет данных":(p+" ms"),cls=(p<0)?"":((p<=100)?"ok":"bad");meter.innerHTML='<div><span class="k">озвучка</span> '+stat.engine+' · проигрываний '+stat.plays+'</div><div>дошло до конца: '+stat.endCount+' · открытий рта: '+stat.lips+'</div><div>p95 рассинхрона: <span class="'+cls+'">'+txt+'</span> (допуск 100 мс)</div><div>состояние: '+stat.state+'</div>'},400);
+setInterval(function(){var p=p95(stat.errs),txt=(p<0)?"нет данных":(p+" ms"),cls=(p<0)?"":((p<=100)?"ok":"bad");meter.innerHTML='<div><span class="k">озвучка</span> '+stat.engine+' · проигрываний '+stat.plays+'</div><div>доиграно: '+stat.endCount+' · выборок слов: '+stat.errs.length+' · рот: '+stat.lips+'</div><div>p95 рассинхрона: <span class="'+cls+'">'+txt+'</span> (допуск 100 мс)</div><div>состояние: '+stat.state+'</div>'},400);
 window.EP1={state:function(){return {node:S.n,plays:stat.plays,ends:stat.endCount,p95ms:p95(stat.errs),samples:stat.errs.length,lips:stat.lips,state:stat.state};}};
-(function boot(){bg.style.backgroundImage='url("'+BG+'")';setSprite("idle");render();addEventListener("resize",function(){mouth.style.display="none"})})();
+(function boot(){bg.style.backgroundImage='url("'+BG+'")';sp.src=SPR.idle;render();addEventListener("resize",function(){mouth.style.display="none"})})();
 </script></body></html>
